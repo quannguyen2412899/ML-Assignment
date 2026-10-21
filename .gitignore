@@ -43,3 +43,20 @@ data/
 datasets/
 outputs/
 logs/
+
+# Assignment data: keep documentation and empty directory markers
+!data/
+data/*
+!data/README.md
+!data/raw/
+data/raw/*
+!data/raw/.gitkeep
+!data/processed/
+data/processed/*
+!data/processed/.gitkeep
+
+# Fitted models and local execution artifacts
+models/*
+!models/.gitkeep
+*.joblib
+*.pkl

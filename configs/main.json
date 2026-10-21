@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "dataset": {
+    "raw_path": "data/raw/SMSSpamCollection",
+    "processed_dir": "data/processed/main_v1",
+    "format": "uci_tsv"
+  },
+  "protocol": {
+    "seed": 42,
+    "test_size": 0.2,
+    "cv_folds": 5,
+    "selection_metric": "f1_spam",
+    "n_jobs": 1
+  },
+  "preprocessing": {
+    "lowercase": true
+  },
+  "representation": {
+    "count": {
+      "lowercase": false,
+      "ngram_range": [
+        1,
+        1
+      ],
+      "min_df": 1,
+      "max_df": 1.0,
+      "max_features": null,
+      "stop_words": null,
+      "token_pattern": "(?u)\\b\\w\\w+\\b"
+    },
+    "tfidf": {
+      "norm": "l2",
+      "use_idf": true,
+      "smooth_idf": true,
+      "sublinear_tf": false
+    }
+  },
+  "experiments": {
+    "branches": [
+      "baseline",
+      "chi2",
+      "svd"
+    ],
+    "k_values": [
+      50,
+      100,
+      200,
+      300
+    ],
+    "classifiers": [
+      {
+        "name": "linear_svm",
+        "fixed_params": {
+          "max_iter": 10000
+        },
+        "grid": {
+          "C": [
+            0.1,
+            1.0,
+            10.0
+          ]
+        }
+      }
+    ]
+  },
+  "additional": {
+    "enabled": false,
+    "classifiers": []
+  },
+  "output": {
+    "metrics_dir": "results/metrics",
+    "figures_dir": "results/figures",
+    "models_dir": "models",
+    "save_models": false,
+    "prediction_repeats": 5
+  }
+}

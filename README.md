@@ -124,7 +124,7 @@ Chi-squared được sử dụng để đánh giá mối liên hệ giữa từn
 **Planned Methods:**
 
 - **Feature Selection:** Chi-squared (χ²), sử dụng `SelectKBest`.
-- **Feature Representation:** TF-IDF trên các đặc trưng được giữ lại.
+- **Feature Representation:** TF-IDF trước khi lựa chọn đặc trưng bằng Chi-squared.
 - **Primary Classifier:** Linear SVM.
 - **Additional Classifiers:** Multinomial Naive Bayes, RBF SVM.
 
@@ -181,7 +181,7 @@ Trong giai đoạn thực nghiệm chính, nhóm dự kiến sử dụng **Linea
 | Experiment | Feature Processing | Classifier |
 |---|---|---|
 | A1 | Original TF-IDF | Linear SVM |
-| B1 | Chi-squared Selection + TF-IDF | Linear SVM |
+| B1 | TF-IDF + Chi-squared Selection | Linear SVM |
 | C1 | TF-IDF + TruncatedSVD + Normalization | Linear SVM |
 
 Dự kiến khảo sát một số giá trị số chiều giữ lại:
@@ -197,7 +197,7 @@ Các thí nghiệm bổ sung nhằm đánh giá ảnh hưởng của thuật to�
 | Feature Processing | Additional Classifier |
 |---|---|
 | Original TF-IDF | Multinomial NB, RBF SVM |
-| Chi-squared + TF-IDF | Multinomial NB, RBF SVM |
+| TF-IDF + Chi-squared | Multinomial NB, RBF SVM |
 | TF-IDF + TruncatedSVD | RBF SVM |
 
 Phạm vi của các thí nghiệm bổ sung có thể được điều chỉnh theo tiến độ và kết quả của giai đoạn chính.
@@ -285,3 +285,19 @@ Các phân tích sẽ dựa trên kết quả thực nghiệm, không giả đ�
 ---
 
 **Lưu ý:** README này mô tả kế hoạch nghiên cứu sơ bộ. Các cấu hình thí nghiệm, phương pháp luận và phạm vi dự án có thể được điều chỉnh trong quá trình thực hiện.
+
+---
+
+## 9. Codebase Design and Team Plan
+
+Bộ khung hiện có giao diện hàm và tài liệu thiết kế; thuật toán ML chưa triển khai.
+
+- [Thiết kế codebase](docs/design.md): phạm vi, luồng xử lý, module và cấu trúc thư mục.
+- [Contract chung](docs/contracts.md): dữ liệu, giao diện hàm, cấu hình và kết quả.
+- [Phân công nhóm 3 người](plan.md): gói việc, phụ thuộc, tiêu chí bàn giao; điền tên thành viên trước khi bắt đầu.
+- [Cấu hình chính](configs/main.json): ba nhánh với LinearSVC.
+- [Cấu hình mở rộng](configs/additional.json): NB/RBF SVM, mặc định tắt.
+
+Năm module ML chính là data, preprocessing, representation, reduction, classifiers.
+pipelines ghép các thành phần; experiments điều phối chạy; evaluation thống nhất đánh giá.
+Đọc thiết kế và contract trước khi viết code. Notebook gọi lại package trong src/sms_spam.

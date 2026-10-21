@@ -1,0 +1,11 @@
+# Install in a project-specific environment; lock versions after first integration.
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+seaborn
+joblib
+jupyterlab
+ipykernel
+pytest
