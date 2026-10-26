@@ -73,11 +73,11 @@ Feature count trước/sau reduction được đọc từ các bước đã fit;
 | data.make_split(prepared, config) | PreparedData, toàn bộ config | DatasetSplit; seed/test/CV từ config |
 | data.save_split(split, directory) | DatasetSplit | Ghi CSV + split.json; không trả dữ liệu |
 | data.load_split(directory) | Thư mục đã lưu | DatasetSplit đã kiểm tra |
-| preprocessing.clean_text(text, lowercase=True) | Một str | str; thuần, không học thống kê |
-| preprocessing.clean_texts(texts, lowercase=True) | Sequence[str] | list[str], giữ nguyên số lượng/thứ tự |
+| preprocessing.clean_text(text, config=...) | Một str, config["preprocessing"] bắt buộc | str; thuần, không học thống kê |
+| preprocessing.clean_texts(texts, config=...) | Sequence[str], config["preprocessing"] bắt buộc | list[str], giữ nguyên số lượng/thứ tự |
 | preprocessing.build_preprocessor(config) | config["preprocessing"] | Transformer sklearn chưa fit; có thể dùng FunctionTransformer với hàm top-level để lưu model được |
 | representation.build_representation(config) | config["representation"] | list step `counts`, `tfidf`, chưa fit |
-| reduction.build_reduction(branch, k, seed) | Tên nhánh, k, seed | list step `reduce`, `normalize`; kiểm tra k theo ma trận ở lúc fit |
+| reduction.build_reduction(branch, k, seed, config=...) | Tên nhánh, k, seed và config["reduction"] bắt buộc | list step `reduce`, `normalize`; đọc tham số cố định từ config, kiểm tra k theo ma trận lúc fit |
 | classifiers.build_classifier(name, params, seed) | Tên, dict tham số, seed | Estimator chưa fit; seed chỉ truyền cho API hỗ trợ |
 | pipelines.build_pipeline(spec, config) | ExperimentSpec và toàn config | Pipeline mới với đúng sáu tên step; từ chối svd+multinomial_nb |
 | evaluation.compute_metrics(y_true, y_pred) | Hai sequence int cùng độ dài | ClassificationMetrics; từ chối đầu vào rỗng/nhãn lạ |
@@ -100,13 +100,32 @@ Mỗi phase tạo run_dir mới. Run final lưu source_selection_path và source
 - schema_version: 1.
 - dataset: raw_path, processed_dir, format (chỉ `uci_tsv` trong bản đầu).
 - protocol: seed, test_size, cv_folds, selection_metric=`f1_spam`, n_jobs=1.
-- preprocessing: lowercase.
+- preprocessing: unicode_normalization, lowercase, collapse_whitespace, strip. Hàm clean_text/clean_texts nhận nguyên section qua keyword config; builder chuyển tiếp đầy đủ.
 - representation: count và tfidf; key bên trong trùng tên tham số sklearn. ngram_range đọc JSON list rồi chuyển thành tuple.
+- reduction: chi2.score_func, svd.algorithm/n_iter, normalizer.norm/copy. k lấy từ spec.k; random_state lấy từ protocol.seed. Không khai báo lại k/seed trong section này.
 - experiments: branches, k_values, classifiers. Mỗi classifier có name, fixed_params, grid; mở rộng Cartesian product của grid theo thứ tự key đã sort.
 - additional: enabled và classifiers; chỉ thêm khi enabled=true, loại tổ hợp không hợp lệ trước khi chạy và ghi quyết định trong manifest.
 - output: metrics_dir, figures_dir, models_dir, save_models, prediction_repeats.
 - Toàn bộ code chạy với seed trong protocol. Truyền seed cho split, CV, SVD và classifier hỗ trợ random_state; không ghi seed rải rác trong code.
 - n_jobs=1 cho bản so sánh thời gian. Nếu đổi số luồng phải ghi lại và chạy lại các nhánh cần so sánh.
+
+### Nơi đặt tham số và cách áp dụng
+
+Chi tiết từng tham số, giai đoạn sử dụng và input/output xem [parameters.md](parameters.md).
+Phần làm rõ này áp dụng cho các nhánh chính trong main.json; additional.json không được sửa trong đợt này.
+
+- main.json là nguồn giá trị được chọn cho thực nghiệm chính. Contract mô tả ý nghĩa, ràng buộc và cách chuyển tiếp; code không tự ghi một giá trị khác.
+- load_config phải kiểm tra các trường tường minh của main.json. Thiếu trường, sai kiểu hoặc key không được hỗ trợ phải báo ValueError; không dùng `.get(key, default)` để lấp thiếu một trường bắt buộc.
+- Trong cấu hình chính: score_func chỉ hỗ trợ chuỗi "chi2", svd.algorithm chỉ hỗ trợ "randomized", normalizer.norm chỉ hỗ trợ "l2"; mở rộng lựa chọn phải cập nhật contract trước.
+- Không có k trong fixed_params của reducer và không có C trong fixed_params classifier: k do experiments.k_values cung cấp; C do grid cung cấp.
+- Classifier params = fixed_params + đúng một tổ hợp grid. Key trùng giữa hai phần là lỗi, không áp dụng quy tắc ghi đè âm thầm.
+- protocol.seed là nguồn duy nhất: truyền cho splitter, CV, TruncatedSVD và LinearSVC/SVC; không truyền random_state cho MultinomialNB. Không cho random_state xuất hiện trong fixed_params/grid hoặc reduction.svd.
+- Pipeline chỉ normalize sau SVD. Baseline/chi2 dùng normalize="passthrough". TF-IDF norm="l2" và normalize sau SVD là hai phép ở hai vị trí khác nhau.
+- Các tham số kỹ thuật không liệt kê trong main.json/contract được phép dùng mặc định của phiên bản thư viện đã thống nhất; không tự thay chúng trong module. Không coi những giá trị đã học (vocabulary_, idf_, components_, coef_) là tham số cấu hình.
+- Trước thực nghiệm chính, nhóm chốt cùng phiên bản thư viện bằng file requirements-lock.txt từ môi trường đã kiểm tra; hiện chưa tạo file khóa hoặc cài môi trường.
+- Manifest phải lưu `resolved_parameters`: từng candidate_id, tên step, tên class và tham số constructor thực tế (`get_params(deep=False)` trên từng step), gồm cả các mặc định được dùng; passthrough ghi rõ là passthrough.
+- Khi serialize tham số: tuple thành list, NumPy scalar thành kiểu Python; callable/type ghi tên module đầy đủ; estimator lồng nhau biểu diễn bằng class và params. Không ghi địa chỉ bộ nhớ, không dump trạng thái đã fit hoặc raw text vào resolved_parameters.
+- Dùng chính config đã kiểm tra để tạo pipeline CV và pipeline final; không lấy một bộ defaults khác khi đánh giá cuối. Dual="auto" có thể chọn solver khác theo kích thước ma trận: đây là lựa chọn đã chốt, cần lưu thêm giá trị dual thực tế nếu phiên bản thư viện cung cấp để giải thích timing.
 
 ## 5. Schema kết quả
 
@@ -162,7 +181,7 @@ predictions.csv: `candidate_id,sample_id,y_true,y_pred`; không cần sao chép 
 ### manifest.json và model
 
 Manifest gồm schema_version, run_id, phase, created_at_utc, config snapshot + hash, split manifest,
-data audit, candidate counts, invalid candidate reasons, package_versions, environment, timing_protocol và source selection (nếu phase final).
+data audit, candidate counts, invalid candidate reasons, package_versions, resolved_parameters, environment, timing_protocol và source selection (nếu phase final).
 Config không có secrets. Model chỉ lưu nếu save_models=true: `models/<run_id>/<candidate_id>.joblib`, toàn pipeline đã fit.
 Run cv có config.json, manifest.json, cv_results.csv, selection.json. Run final có config.json, manifest.json, test_results.csv, predictions.csv.
 `save_results` nhận DatasetSplit để xuất sample_id/y_true đúng thứ tự predictions; không ghi nội dung text vào artifacts.

@@ -4,5 +4,9 @@ from .contracts import Config, Step
 
 
 def build_representation(config: Config) -> list[Step]:
-    """Return unfitted steps named counts and tfidf from representation config."""
+    """Return unfitted counts/tfidf steps from the representation section.
+
+    Forward explicit count/tfidf parameters; convert ngram_range to tuple.
+    Do not override values in main.json with builder-local settings.
+    """
     raise NotImplementedError("Member 1: implement build_representation")

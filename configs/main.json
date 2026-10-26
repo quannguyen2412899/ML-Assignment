@@ -13,10 +13,14 @@
     "n_jobs": 1
   },
   "preprocessing": {
-    "lowercase": true
+    "unicode_normalization": "NFC",
+    "lowercase": true,
+    "collapse_whitespace": true,
+    "strip": true
   },
   "representation": {
     "count": {
+      "analyzer": "word",
       "lowercase": false,
       "ngram_range": [
         1,
@@ -26,13 +30,28 @@
       "max_df": 1.0,
       "max_features": null,
       "stop_words": null,
-      "token_pattern": "(?u)\\b\\w\\w+\\b"
+      "token_pattern": "(?u)\\b\\w\\w+\\b",
+      "binary": false,
+      "strip_accents": null
     },
     "tfidf": {
       "norm": "l2",
       "use_idf": true,
       "smooth_idf": true,
       "sublinear_tf": false
+    }
+  },
+  "reduction": {
+    "chi2": {
+      "score_func": "chi2"
+    },
+    "svd": {
+      "algorithm": "randomized",
+      "n_iter": 5
+    },
+    "normalizer": {
+      "norm": "l2",
+      "copy": true
     }
   },
   "experiments": {
@@ -51,6 +70,13 @@
       {
         "name": "linear_svm",
         "fixed_params": {
+          "penalty": "l2",
+          "loss": "squared_hinge",
+          "dual": "auto",
+          "tol": 0.0001,
+          "class_weight": null,
+          "fit_intercept": true,
+          "intercept_scaling": 1.0,
           "max_iter": 10000
         },
         "grid": {

@@ -3,6 +3,7 @@
 Trạng thái: thiết kế v1 và khung giao diện; thuật toán chưa được triển khai.
 Tài liệu này chốt bước 1–4. Phân công và tiêu chí bàn giao nằm trong [plan.md](../plan.md).
 Chi tiết đầu vào, đầu ra nằm trong [contracts.md](contracts.md).
+Các tham số tường minh của thực nghiệm chính và giai đoạn sử dụng nằm trong [parameters.md](parameters.md).
 
 ## 1. Phạm vi đã chốt
 
@@ -78,6 +79,8 @@ preprocess → counts → tfidf → reduce → normalize → classifier
 `reduce` và `normalize` dùng `"passthrough"` nếu nhánh không cần. Mỗi builder trả về đối tượng mới, chưa fit.
 Ví dụ tên tham số: `classifier__C`, `reduce__k`, `reduce__n_components`.
 `reduction.py` chứa cả normalize sau SVD vì đây là phần riêng của nhánh extraction.
+Builder nhận `config["reduction"]` qua keyword bắt buộc `config`; pipeline chuyển tiếp nguyên section.
+Các builder còn lại nhận section tương ứng; không tự đặt giá trị khác với main.json.
 
 ## 4. Quyết định dữ liệu và thực nghiệm
 
@@ -176,6 +179,7 @@ python -m sms_spam.experiments --config configs/main.json --phase final --select
 ```
 
 Các lệnh trên chạy từ thư mục gốc. Hiện tại chỉ `--help` hoạt động; các hàm nghiệp vụ chủ động báo `NotImplementedError`.
+Bản làm rõ tham số chỉ sửa thiết kế, cấu hình main.json và chữ ký/docstring; các hàm nghiệp vụ vẫn chưa triển khai.
 Không có kết quả mô hình trong bộ khung này. `requirements.txt` là danh sách phụ thuộc dự kiến; nhóm khóa phiên bản môi trường sau lần tích hợp đầu và lưu phiên bản thực tế trong mỗi run.
 
 ## 7. Tài liệu API tham chiếu
