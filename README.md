@@ -33,7 +33,7 @@ Thông qua các thí nghiệm, nhóm sẽ phân tích sự đánh đổi giữa 
 - **RQ1:** Việc giảm số chiều đặc trưng ảnh hưởng như thế nào đến chất lượng phân loại so với sử dụng toàn bộ đặc trưng ban đầu?
 - **RQ2:** Feature Selection và Feature Extraction khác nhau như thế nào về khả năng duy trì thông tin phục vụ phân loại?
 - **RQ3:** Số chiều đặc trưng ảnh hưởng như thế nào đến thời gian huấn luyện, thời gian suy luận và chi phí tính toán?
-- **RQ4:** Tác động của việc giảm chiều có phụ thuộc vào thuật toán phân loại được sử dụng hay không?
+- **RQ4 (optional):** Tác động của việc giảm chiều có phụ thuộc vào thuật toán phân loại được sử dụng hay không?
 
 Dự án không giả định rằng giảm chiều luôn cải thiện hiệu năng. Kết quả nghiên cứu có thể chỉ ra những trường hợp giữ nguyên đặc trưng là lựa chọn tốt hơn.
 

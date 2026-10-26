@@ -128,6 +128,7 @@ workspace/
 ├── docs/
 │   ├── design.md                # Phạm vi, luồng và thiết kế
 │   └── contracts.md             # Chữ ký hàm và schema
+│   └── parameters.md            # Tham số và protocol thực nghiệm
 ├── src/sms_spam/
 │   ├── __init__.py
 │   ├── contracts.py
