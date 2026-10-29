@@ -8,5 +8,5 @@ Các nhánh dùng chung bộ chia và fold, không tự chia lại trong noteboo
 Khi đổi dữ liệu hoặc chính sách chuẩn bị, dùng một thư mục processed mới.
 Ghi nguồn, ngày tải và hash dữ liệu trong audit/manifest.
 
-Nguồn dự kiến: [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection).
+Nguồn: [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection).
 Chi tiết schema và loại trùng nằm trong [contracts](../docs/contracts.md).
