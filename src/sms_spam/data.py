@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from numbers import Integral
 import re
 import unicodedata
 from pathlib import Path
@@ -23,6 +24,13 @@ def _canonicalize_text(text: str) -> str:
         " ",
         unicodedata.normalize("NFC", text).casefold(),
     ).strip()
+
+
+def _valid_labels(labels: pd.Series) -> bool:
+    return all(
+        isinstance(label, Integral) and not isinstance(label, bool) and label in (0, 1)
+        for label in labels
+    )
 
 
 def load_data(path: Path) -> DataFrame:
@@ -77,8 +85,8 @@ def prepare_data(frame: DataFrame) -> PreparedData:
         raise ValueError("sample_id and text must not contain missing values")
     if not frame["text"].map(lambda value: isinstance(value, str)).all():
         raise ValueError("text values must be strings")
-    if not frame["label"].isin([0, 1]).all():
-        raise ValueError("label values must be 0 or 1")
+    if not _valid_labels(frame["label"]):
+        raise ValueError("label values must be integers 0 or 1")
 
     working = frame.copy().reset_index(drop=True)
     working["_canonical_text"] = working["text"].map(_canonicalize_text)
@@ -119,8 +127,8 @@ def make_split(prepared: PreparedData, config: Config) -> DatasetSplit:
         )
     if frame.empty or frame["sample_id"].duplicated().any():
         raise ValueError("prepared data must be non-empty with unique sample_id")
-    if not frame["label"].isin([0, 1]).all():
-        raise ValueError("label values must be 0 or 1")
+    if not _valid_labels(frame["label"]):
+        raise ValueError("label values must be integers 0 or 1")
 
     try:
         protocol = config["protocol"]
@@ -182,12 +190,16 @@ def make_split(prepared: PreparedData, config: Config) -> DatasetSplit:
             separators=(",", ":"),
         ).encode("utf-8")
     ).hexdigest()
+    raw_path = Path(config["dataset"]["raw_path"])
+    if not raw_path.is_absolute():
+        raw_path = Path(__file__).resolve().parents[2] / raw_path
+    raw_file_sha256 = hashlib.sha256(raw_path.read_bytes()).hexdigest()
     manifest = {
         "schema_version": config.get("schema_version", 1),
         "seed": seed,
         "test_size": test_size,
         "cv_folds_count": cv_folds_count,
-        "raw_file_sha256": None,
+        "raw_file_sha256": raw_file_sha256,
         "prepared_data_sha256": prepared_hash,
         "dedup_policy": prepared.audit.get("dedup_policy"),
         "train_ids": train["sample_id"].tolist(),
@@ -219,8 +231,8 @@ def save_split(split: DatasetSplit, directory: Path) -> None:
             )
         if frame["sample_id"].isna().any() or frame["text"].isna().any():
             raise ValueError(f"{name} contains missing sample_id or text")
-        if not frame["label"].isin([0, 1]).all():
-            raise ValueError(f"{name} contains labels other than 0 and 1")
+        if not _valid_labels(frame["label"]):
+            raise ValueError(f"{name} labels must be integers 0 or 1")
         if frame["sample_id"].duplicated().any():
             raise ValueError(f"{name} contains duplicate sample_id values")
 
@@ -336,13 +348,19 @@ def load_split(directory: Path) -> DatasetSplit:
         raise ValueError(f"cannot read manifest {manifest_path}: {exc}") from exc
     if not isinstance(manifest, dict):
         raise ValueError("split manifest must be a JSON object")
+    try:
+        json.dumps(manifest, allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("split manifest must not contain NaN or Infinity") from exc
 
     required_manifest_keys = {
         "schema_version",
         "seed",
         "test_size",
         "cv_folds_count",
+        "raw_file_sha256",
         "prepared_data_sha256",
+        "dedup_policy",
         "train_ids",
         "test_ids",
         "cv_folds",
@@ -352,6 +370,20 @@ def load_split(directory: Path) -> DatasetSplit:
         raise ValueError(
             "manifest is missing keys: " + ", ".join(sorted(missing_keys))
         )
+    if type(manifest["schema_version"]) is not int or manifest["schema_version"] != 1:
+        raise ValueError("split manifest schema_version must be integer 1")
+    if type(manifest["seed"]) is not int or not 0 <= manifest["seed"] < 2**32:
+        raise ValueError("split manifest seed must be an integer in [0, 2**32)")
+    if type(manifest["test_size"]) not in (int, float) or not 0 < manifest["test_size"] < 1:
+        raise ValueError("split manifest test_size must be between 0 and 1")
+    for key in ("raw_file_sha256", "prepared_data_sha256"):
+        value = manifest[key]
+        if key == "raw_file_sha256" and value is None:
+            continue
+        if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+            raise ValueError(f"split manifest {key} must be SHA-256 hex")
+    if not isinstance(manifest["dedup_policy"], str) or not manifest["dedup_policy"].strip():
+        raise ValueError("split manifest dedup_policy must be a non-empty string")
     if manifest["train_ids"] != train["sample_id"].tolist():
         raise ValueError("train.csv does not match manifest train_ids")
     if manifest["test_ids"] != test["sample_id"].tolist():
