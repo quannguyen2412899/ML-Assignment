@@ -60,3 +60,7 @@ models/*
 !models/.gitkeep
 *.joblib
 *.pkl
+
+
+results/metrics/*
+!results/metrics/.gitkeep
