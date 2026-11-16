@@ -16,7 +16,7 @@ Mục tiêu là so sánh chất lượng phân loại và chi phí xử lý củ
 | `svd` | CountVectorizer → TF-IDF → TruncatedSVD → L2 Normalizer | LinearSVC |
 
 - Linear SVM được triển khai bằng `LinearSVC`, không thay bằng `SVC(kernel="linear")` giữa các nhánh.
-- Khảo sát `k = [50, 100, 200, 300]`; thử `C = [0.1, 1.0, 10.0]` cho cả ba nhánh.
+- Khảo sát `k = [50, 100, 200, 300, 500, 1000, 2000]`; thử `C = [0.1, 1.0, 10.0]` cho cả ba nhánh. Lưới ban đầu dừng ở 300 và cả chi2 lẫn SVD đều chọn đúng giá trị biên, nên lưới được mở rộng (SVD cần k < số mẫu train mỗi fold, khoảng 3300).
 - Metric chọn cấu hình: F1 của spam. Báo cáo thêm precision/recall spam, accuracy, confusion matrix và thời gian.
 - Hoàn thành thực nghiệm chính trước. MultinomialNB cho baseline/chi2 và SVC(kernel="rbf") cho cả ba nhánh là phần bổ sung, mặc định tắt.
 - Không dùng MultinomialNB sau SVD. Không mở rộng sang deep learning, web demo hoặc triển khai dịch vụ trong phạm vi hiện tại.

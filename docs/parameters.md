@@ -113,7 +113,7 @@ Các lựa chọn này đã có trong main.json/contract, tiếp tục giữ ngu
 
 - protocol.seed=42: nguồn seed chung; holdout 80/20 và CV 5 fold đều stratified, shuffle, dùng split/folds đã lưu theo contract.
 - protocol.selection_metric="f1_spam", n_jobs=1; khi bằng điểm dùng quy tắc select_best trong contract.
-- experiments.k_values=[50,100,200,300]; baseline không có k. Không thêm các tham số cố định vào grid.
+- experiments.k_values=[50,100,200,300,500,1000,2000]; baseline không có k. Không thêm các tham số cố định vào grid. k lớn nhất phải nhỏ hơn số mẫu train của mỗi fold để TruncatedSVD hợp lệ.
 - output.prediction_repeats=5; warm-up một lần và lấy median theo contract. Không huấn luyện lại trong các lượt predict.
 
 ## 8. Giới hạn cấu hình và trách nhiệm triển khai
