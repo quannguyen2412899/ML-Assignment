@@ -16,9 +16,9 @@ Dự án hướng đến việc **so sánh ba chiến lược xử lý đặc tr
 
 Thông qua các thí nghiệm, nhóm sẽ phân tích sự đánh đổi giữa chất lượng phân loại, số chiều đặc trưng và chi phí tính toán.
 
-> **Project Status:** Planning / Proposal
+> **Project Status:** Đã hoàn thành thực nghiệm chính (CV + test) cho ba nhánh với LinearSVC.
 >
-> Các phương pháp và cấu hình dưới đây là kế hoạch triển khai dự kiến, chưa phải kết quả thực nghiệm cuối cùng.
+> Kết quả và cách chạy lại nằm ở [mục 10](#10-cài-đặt-và-chạy-lại-thí-nghiệm) và [mục 11](#11-kết-quả-chính). Thí nghiệm bổ sung (Multinomial NB, RBF SVM) chưa chạy; các mục 2–8 giữ nguyên kế hoạch ban đầu để đối chiếu.
 
 ---
 
@@ -186,9 +186,9 @@ Trong giai đoạn thực nghiệm chính, nhóm dự kiến sử dụng **Linea
 
 Dự kiến khảo sát một số giá trị số chiều giữ lại:
 
-`k = [50, 100, 200, 300]`
+`k = [50, 100, 200, 300, 500, 1000, 2000]`
 
-Các giá trị sẽ được điều chỉnh tùy theo kích thước đặc trưng thực tế và kết quả thử nghiệm ban đầu.
+Lưới ban đầu là `[50, 100, 200, 300]`; vì cả chi2 và SVD đều chọn giá trị biên `k = 300`, lưới được mở rộng tới 2000 (TruncatedSVD cần k nhỏ hơn số mẫu train mỗi fold, khoảng 3 300). Việc mở rộng chỉ dựa trên kết quả CV, không dựa trên test.
 
 ### 5.2. Additional Experiments
 
@@ -272,25 +272,25 @@ Các phân tích sẽ dựa trên kết quả thực nghiệm, không giả đ�
 ## 8. Project Roadmap
 
 - [ ] Khảo sát các nghiên cứu liên quan (Literature Review).
-- [ ] Thu thập, phân tích và tiền xử lý dữ liệu.
-- [ ] Xây dựng Branch A — Baseline.
-- [ ] Xây dựng Branch B — Feature Selection.
-- [ ] Xây dựng Branch C — Feature Extraction.
-- [ ] Thực hiện thí nghiệm với các giá trị số chiều khác nhau.
+- [x] Thu thập, phân tích và tiền xử lý dữ liệu.
+- [x] Xây dựng Branch A — Baseline.
+- [x] Xây dựng Branch B — Feature Selection.
+- [x] Xây dựng Branch C — Feature Extraction.
+- [x] Thực hiện thí nghiệm với các giá trị số chiều khác nhau.
 - [ ] Triển khai các classifier bổ sung.
-- [ ] Đánh giá và trực quan hóa kết quả.
-- [ ] Phân tích, so sánh và rút ra kết luận.
+- [x] Đánh giá và trực quan hóa kết quả.
+- [x] Phân tích, so sánh và rút ra kết luận.
 - [ ] Hoàn thiện báo cáo và tài liệu dự án.
 
 ---
 
-**Lưu ý:** README này mô tả kế hoạch nghiên cứu sơ bộ. Các cấu hình thí nghiệm, phương pháp luận và phạm vi dự án có thể được điều chỉnh trong quá trình thực hiện.
+**Lưu ý:** các mục 2–8 là kế hoạch nghiên cứu ban đầu; cấu hình thực tế đã chạy nằm trong `configs/main.json` và kết quả ở mục 11.
 
 ---
 
 ## 9. Codebase Design and Team Plan
 
-Bộ khung hiện có giao diện hàm và tài liệu thiết kế; thuật toán ML chưa triển khai.
+Các module trong `src/sms_spam` đã được triển khai và có test trong `tests/`.
 
 - [Thiết kế codebase](docs/design.md): phạm vi, luồng xử lý, module và cấu trúc thư mục.
 - [Contract chung](docs/contracts.md): dữ liệu, giao diện hàm, cấu hình và kết quả.
@@ -301,3 +301,58 @@ Bộ khung hiện có giao diện hàm và tài liệu thiết kế; thuật to�
 Năm module ML chính là data, preprocessing, representation, reduction, classifiers.
 pipelines ghép các thành phần; experiments điều phối chạy; evaluation thống nhất đánh giá.
 Đọc thiết kế và contract trước khi viết code. Notebook gọi lại package trong src/sms_spam.
+
+---
+
+## 10. Cài đặt và chạy lại thí nghiệm
+
+Yêu cầu Python 3.10+. Các kết quả trong mục 11 được tạo với scikit-learn 1.7.2, NumPy 2.3.5, SciPy 1.16.3, pandas 2.3.3 (phiên bản được ghi lại trong `manifest.json` của mỗi run).
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install -e .
+```
+
+Tải bộ dữ liệu UCI và đặt tệp `SMSSpamCollection` vào `data/raw/` (thư mục dữ liệu không được đưa lên git).
+
+```bash
+python -m pytest -q
+```
+
+```bash
+python -m sms_spam.experiments --config configs/main.json --phase cv
+```
+
+```bash
+python -m sms_spam.experiments --config configs/main.json --phase final --selection results/metrics/<cv_run_id>/selection.json
+```
+
+- Phase `cv` tạo (hoặc nạp) split chung trong `data/processed/main_v1/`, chạy CV 5 fold cho mọi cấu hình trên **tập train** và ghi `cv_results.csv`, `selection.json` vào `results/metrics/<run_id>/`. Tập test không được dùng.
+- Phase `final` chỉ đánh giá các cấu hình trong `selection.json` trên tập test và ghi `test_results.csv`, `predictions.csv`. Không có tìm kiếm tham số ở bước này.
+- `results/metrics/` bị gitignore. Sau khi chạy, điền hai run_id vào ô đầu của notebook 02–05 rồi chạy lại notebook (Restart & Run All). Đặt `SAVE_FIGURES = True` để lưu hình vào `results/figures/`.
+
+| Notebook | Nội dung |
+|---|---|
+| `01_data_exploration` | Khảo sát dữ liệu, trùng lặp, phân phối nhãn |
+| `02_baseline` | Baseline TF-IDF + LinearSVC: chọn C, từ quan trọng, kết quả test |
+| `03_feature_selection` | Nhánh chi2: F1 theo k và C, mức nén, từ được giữ, so với baseline |
+| `04_feature_extraction` | Nhánh SVD: F1 theo k và C, phương sai giải thích, thành phần SVD |
+| `05_results_analysis` | So sánh ba nhánh, chi phí, ma trận nhầm lẫn, phân tích lỗi |
+
+---
+
+## 11. Kết quả chính
+
+Nguồn: CV run `20261116T072514Z-619d5804`, final run `20261116T072601Z-799c40d0`. Dữ liệu sau khi loại trùng: 5 159 tin (train 4 127, test 1 032 trong đó 128 spam); split 80/20 phân tầng, CV 5 fold, seed 42. Cấu hình của mỗi nhánh được chọn bằng F1 spam trung bình trên CV.
+
+| Nhánh | k | C | F1 CV (mean ± std) | Precision test | Recall test | F1 test | Fit toàn pipeline |
+|---|---|---|---|---|---|---|---|
+| Baseline (7 658 từ) | – | 10 | 0.9349 ± 0.0173 | 0.9835 | 0.9297 | **0.9558** | ≈ 0.2 s |
+| chi2 | 2000 | 1 | 0.9224 ± 0.0131 | **1.0000** | 0.8828 | 0.9378 | ≈ 0.2 s |
+| TruncatedSVD + L2 | 2000 | 10 | **0.9426 ± 0.0088** | 0.9302 | **0.9375** | 0.9339 | ≈ 22 s |
+
+- **RQ1:** chênh lệch F1 CV giữa ba nhánh đều nhỏ hơn một std của baseline, nên không nhánh nào tốt hơn rõ rệt. Với k ≤ 300 cả hai nhánh giảm chiều đều thua baseline; từ k = 1000 đường cong F1 gần bão hòa. Trên test baseline cao nhất; thứ tự SVD/baseline đảo so với CV, phù hợp với việc test chỉ có 128 tin spam.
+- **RQ2:** chi2 (có dùng nhãn) giữ precision (không chặn nhầm tin hợp lệ nào trên test) nhưng bỏ sót nhiều spam; SVD (không dùng nhãn) giữ recall nhưng chặn nhầm nhiều tin hợp lệ hơn.
+- **RQ3:** trên tập dữ liệu nhỏ này, giảm chiều không làm pipeline nhanh hơn đáng kể; SVD còn làm thời gian fit tăng khoảng 100 lần.
+
+Chi tiết và hạn chế: xem phần nhận xét cuối các notebook 02–05.
