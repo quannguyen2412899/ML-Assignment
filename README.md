@@ -294,7 +294,8 @@ Các module trong `src/sms_spam` đã được triển khai và có test trong `
 
 - [Thiết kế codebase](docs/design.md): phạm vi, luồng xử lý, module và cấu trúc thư mục.
 - [Contract chung](docs/contracts.md): dữ liệu, giao diện hàm, cấu hình và kết quả.
-- [Phân công nhóm 3 người](plan.md): gói việc, phụ thuộc, tiêu chí bàn giao; điền tên thành viên trước khi bắt đầu.
+- [Tham số thực nghiệm](docs/parameters.md) mô tả các tham số cố định và cách chọn k và C bằng CV.
+- [Kế hoạch phân công ban đầu](docs/plan.md) mô tả công việc của ba thành viên, các phần phụ thuộc và tiêu chí bàn giao.
 - [Cấu hình chính](configs/main.json): ba nhánh với LinearSVC.
 - [Cấu hình mở rộng](configs/additional.json): NB/RBF SVM, mặc định tắt.
 

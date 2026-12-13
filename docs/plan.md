@@ -5,7 +5,7 @@ Trạng thái: bộ khung thiết kế đã chuẩn bị; thuật toán và th�
 
 ## 1. Cách bắt đầu
 
-1. Cả nhóm đọc [thiết kế](docs/design.md) và [contract](docs/contracts.md), thống nhất v1.
+1. Cả nhóm đọc [thiết kế](design.md) và [contract](contracts.md), thống nhất v1.
 2. Gán tên cho Thành viên 1–3 và xác nhận người tích hợp.
 3. Làm các phần nền tảng theo interface có sẵn; mỗi người có thể dùng dữ liệu giả nhỏ để phát triển phần mình.
 4. Ghép một pipeline nhỏ chạy xuyên suốt trước khi chạy grid chính. Sau đó mới mở rộng thực nghiệm.

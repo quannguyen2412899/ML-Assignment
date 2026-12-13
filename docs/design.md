@@ -1,7 +1,7 @@
 # Thiết kế codebase — SMS Spam Classification
 
 Trạng thái: thiết kế v1 và khung giao diện; thuật toán chưa được triển khai.
-Tài liệu này chốt bước 1–4. Phân công và tiêu chí bàn giao nằm trong [plan.md](../plan.md).
+Tài liệu này chốt bước 1–4. Phân công và tiêu chí bàn giao nằm trong [plan.md](plan.md).
 Chi tiết đầu vào, đầu ra nằm trong [contracts.md](contracts.md).
 Các tham số tường minh của thực nghiệm chính và giai đoạn sử dụng nằm trong [parameters.md](parameters.md).
 
@@ -119,7 +119,6 @@ Các builder còn lại nhận section tương ứng; không tự đặt giá tr
 ```text
 workspace/
 ├── README.md                    # Tổng quan đề tài và điểm bắt đầu
-├── plan.md                      # Phân công, phụ thuộc, bàn giao
 ├── pyproject.toml               # Cài package src/sms_spam
 ├── requirements.txt             # Thư viện cần có, chưa khóa phiên bản
 ├── configs/
@@ -128,7 +127,8 @@ workspace/
 ├── docs/
 │   ├── design.md                # Phạm vi, luồng và thiết kế
 │   ├── contracts.md             # Chữ ký hàm và schema
-│   └── parameters.md            # Tham số và protocol thực nghiệm
+│   ├── parameters.md            # Tham số và protocol thực nghiệm
+│   └── plan.md                  # Phân công, phụ thuộc, bàn giao
 ├── src/sms_spam/
 │   ├── __init__.py
 │   ├── contracts.py
@@ -163,7 +163,7 @@ Các file `.gitkeep` chỉ giữ thư mục trống trong Git. `data/raw`, `data
 
 ## 6. Cách bắt đầu triển khai
 
-Đọc `docs/contracts.md`, sau đó điền người phụ trách trong `plan.md`. Cài môi trường Python 3.10+ riêng cho dự án:
+Đọc `docs/contracts.md`, sau đó điền người phụ trách trong `docs/plan.md`. Cài môi trường Python 3.10+ riêng cho dự án:
 
 ```text
 python -m venv .venv
