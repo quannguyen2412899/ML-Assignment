@@ -14,11 +14,11 @@ Dự án hướng đến việc **so sánh ba chiến lược xử lý đặc tr
 2. **Feature Selection:** Lựa chọn một tập con các đặc trưng quan trọng.
 3. **Feature Extraction:** Biến đổi dữ liệu sang một không gian đặc trưng mới có số chiều thấp hơn.
 
-Thông qua các thí nghiệm, nhóm sẽ phân tích sự đánh đổi giữa chất lượng phân loại, số chiều đặc trưng và chi phí tính toán.
+Thông qua các thí nghiệm, nhóm đã phân tích sự đánh đổi giữa chất lượng phân loại, số chiều đặc trưng và chi phí tính toán.
 
 > **Project Status:** Đã hoàn thành thực nghiệm chính (CV + test) cho ba nhánh với LinearSVC.
 >
-> Kết quả và cách chạy lại nằm ở [mục 10](#10-cài-đặt-và-chạy-lại-thí-nghiệm) và [mục 11](#11-kết-quả-chính). Thí nghiệm bổ sung (Multinomial NB, RBF SVM) chưa chạy; các mục 2–8 giữ nguyên kế hoạch ban đầu để đối chiếu.
+> Nhóm đã tổng hợp kết quả trong [năm notebook](notebooks/). Xem [hướng dẫn chạy lại](#10-cài-đặt-và-chạy-lại-thí-nghiệm) và [kết quả chính](#11-kết-quả-chính).
 
 ---
 
@@ -41,7 +41,7 @@ Dự án không giả định rằng giảm chiều luôn cải thiện hiệu n
 
 ## 3. Dataset
 
-**Dự kiến sử dụng:** [SMS Spam Collection — UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/228/sms+spam+collection)
+**Nguồn dữ liệu:** [SMS Spam Collection — UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/228/sms+spam+collection)
 
 Bộ dữ liệu gồm 5.574 tin nhắn SMS tiếng Anh đã được gán nhãn:
 
@@ -50,17 +50,15 @@ Bộ dữ liệu gồm 5.574 tin nhắn SMS tiếng Anh đã được gán nhãn
 | `ham` | Tin nhắn hợp lệ |
 | `spam` | Tin nhắn rác |
 
-### Planned Data Preparation
+### Data Preparation
 
-- Khảo sát dữ liệu và phân phối nhãn.
-- Kiểm tra dữ liệu trùng lặp.
-- Tiền xử lý văn bản (text cleaning, tokenization, normalization).
-- Chia dữ liệu thành training và testing theo phương pháp stratified split.
-- Xây dựng một quy trình preprocessing và đánh giá thống nhất cho các hướng thực nghiệm.
+- Sau khi loại 415 bản ghi trùng, nhóm giữ lại 5.159 tin nhắn và chia phân tầng thành 4.127 tin train và 1.032 tin test.
+- Cả ba nhánh cùng chuẩn hóa Unicode NFC, chuyển chữ thường, gom khoảng trắng và bỏ khoảng trắng ở hai đầu.
+- `CountVectorizer` tách từ đơn và đếm số lần xuất hiện. `TfidfTransformer` chuyển ma trận đếm sang TF-IDF. Từ vựng học trên toàn bộ tập train gồm 7.658 từ.
 
 ---
 
-## 4. Proposed Methodology
+## 4. Methodology
 
 Dự án được chia thành ba nhánh thực nghiệm chính. Sơ đồ tổng quan dưới đây cho thấy
 điểm chung của quy trình và sự khác nhau giữa ba chiến lược xử lý đặc trưng:
@@ -92,16 +90,15 @@ flowchart LR
     E --> F[Prediction]
 ```
 
-**Planned Methods:**
+**Methods:**
 
 - Feature Representation: TF-IDF.
 - Primary Classifier: Linear Support Vector Machine (Linear SVM).
-- Additional Classifiers: Multinomial Naive Bayes, RBF SVM.
+- Additional Classifiers (optional): Multinomial Naive Bayes, RBF SVM.
 
 **Mục đích:**
 
 - Thiết lập baseline để so sánh với các phương pháp giảm chiều.
-- Đánh giá hiệu quả của các classifier trên dữ liệu văn bản gốc.
 - Xác định chất lượng dự đoán và chi phí tính toán khi giữ toàn bộ đặc trưng.
 
 ### Branch B — Feature Selection
@@ -121,13 +118,12 @@ Chi-squared được sử dụng để đánh giá mối liên hệ giữa từn
 
 Đây là phương pháp **supervised feature selection** vì cần sử dụng nhãn của dữ liệu huấn luyện.
 
-**Planned Methods:**
+**Methods:**
 
 - **Feature Selection:** Chi-squared (χ²), sử dụng `SelectKBest`.
 - **Feature Representation:** TF-IDF trước khi lựa chọn đặc trưng bằng Chi-squared.
 - **Primary Classifier:** Linear SVM.
-- **Additional Classifiers:** Multinomial Naive Bayes, RBF SVM.
-
+- **Additional Classifiers (optional):** Multinomial Naive Bayes, RBF SVM.
 
 **Mục đích:**
 
@@ -150,13 +146,13 @@ flowchart LR
     G --> H[Prediction]
 ```
 
-**Planned Methods:**
+**Methods:**
 
 - **Feature Extraction:** Truncated Singular Value Decomposition (TruncatedSVD).
 - **Feature Representation:** TF-IDF.
 - **Normalization:** L2 Normalization sau SVD.
 - **Primary Classifier:** Linear SVM.
-- **Additional Classifier:** RBF SVM.
+- **Additional Classifier (optional):** RBF SVM.
 
 TruncatedSVD được sử dụng để tạo ra `k` thành phần mới từ ma trận đặc trưng ban đầu. Các thành phần này là tổ hợp tuyến tính của những đặc trưng gốc.
 
@@ -168,7 +164,7 @@ TruncatedSVD được sử dụng để tạo ra `k` thành phần mới từ ma
 - Khảo sát tác động của số thành phần được giữ lại.
 - So sánh hiệu quả phân loại và chi phí tính toán với baseline và Feature Selection.
 
-**Lưu ý:** TruncatedSVD có thể tạo ra đặc trưng mang giá trị âm, vì vậy Multinomial Naive Bayes không được sử dụng trực tiếp với đầu ra SVD trong kế hoạch hiện tại.
+**Lưu ý:** TruncatedSVD có thể tạo ra đặc trưng mang giá trị âm, vì vậy Multinomial Naive Bayes không được sử dụng trực tiếp với đầu ra SVD.
 
 ---
 
@@ -176,7 +172,7 @@ TruncatedSVD được sử dụng để tạo ra `k` thành phần mới từ ma
 
 ### 5.1. Main Experiments
 
-Trong giai đoạn thực nghiệm chính, nhóm dự kiến sử dụng **Linear SVM làm classifier cố định** để tập trung đánh giá tác động của phương pháp giảm chiều.
+Trong giai đoạn thực nghiệm chính, nhóm đã sử dụng **Linear SVM làm classifier cố định** để tập trung đánh giá tác động của phương pháp giảm chiều.
 
 | Experiment | Feature Processing | Classifier |
 |---|---|---|
@@ -184,23 +180,19 @@ Trong giai đoạn thực nghiệm chính, nhóm dự kiến sử dụng **Linea
 | B1 | TF-IDF + Chi-squared Selection | Linear SVM |
 | C1 | TF-IDF + TruncatedSVD + Normalization | Linear SVM |
 
-Dự kiến khảo sát một số giá trị số chiều giữ lại:
-
-`k = [50, 100, 200, 300, 500, 1000, 2000]`
+Nhóm đã đánh giá **45 cấu hình** bằng CV 5 fold. Mỗi nhánh thử `C = [0.1, 1, 10]`. Hai nhánh giảm chiều kết hợp từng giá trị `C` với `k = [50, 100, 200, 300, 500, 1000, 2000]`, tạo thành 3 cấu hình baseline, 21 cấu hình χ² và 21 cấu hình SVD.
 
 Lưới ban đầu là `[50, 100, 200, 300]`; vì cả chi2 và SVD đều chọn giá trị biên `k = 300`, lưới được mở rộng tới 2000 (TruncatedSVD cần k nhỏ hơn số mẫu train mỗi fold, khoảng 3 300). Việc mở rộng chỉ dựa trên kết quả CV, không dựa trên test.
 
 ### 5.2. Additional Experiments
 
-Các thí nghiệm bổ sung nhằm đánh giá ảnh hưởng của thuật toán phân loại.
+[Module phân loại](src/sms_spam/classifiers.py) đã hỗ trợ khởi tạo Multinomial NB và RBF SVM. Nhóm chưa chạy các thí nghiệm dưới đây. Các thí nghiệm này dành cho RQ4 (tùy chọn).
 
 | Feature Processing | Additional Classifier |
 |---|---|
 | Original TF-IDF | Multinomial NB, RBF SVM |
 | TF-IDF + Chi-squared | Multinomial NB, RBF SVM |
 | TF-IDF + TruncatedSVD | RBF SVM |
-
-Phạm vi của các thí nghiệm bổ sung có thể được điều chỉnh theo tiến độ và kết quả của giai đoạn chính.
 
 ### 5.3. Evaluation Metrics
 
@@ -214,18 +206,15 @@ Phạm vi của các thí nghiệm bổ sung có thể được điều chỉnh 
 
 **Computational Efficiency:**
 
-- Training Time
-- Inference Time
-- Feature Transformation Time
-- Total Pipeline Processing Time
-- Memory Usage (nếu khả thi)
+- Thời gian fit toàn pipeline trên tập train, tách riêng thời gian CV.
+- Thời gian biến đổi đặc trưng, dự đoán của classifier và dự đoán toàn pipeline trên tập test. Mỗi phép đo lấy trung vị của 5 lần chạy sau một lần làm nóng.
+- Tổng thời gian fit và dự đoán toàn pipeline. Hai phép đo riêng cho biến đổi đặc trưng và classifier không cộng thêm vào tổng.
+- Memory Usage (nếu khả thi, chưa đo).
 
 ### 5.4. Evaluation Protocol
 
-Dự kiến:
-
-- Sử dụng stratified train/test split, ví dụ 80/20.
-- Dùng stratified cross-validation trên training set để lựa chọn hyperparameter và số chiều phù hợp.
+- Chia phân tầng train/test theo tỷ lệ 80/20 với `seed = 42`.
+- Dùng chung 5 fold phân tầng trên tập train. Chọn cấu hình có F1 trung bình cao nhất cho lớp spam ở mỗi nhánh.
 - Giữ nguyên test set để đánh giá cuối cùng.
 - Fit các bước vectorization và dimensionality reduction chỉ bằng dữ liệu training tương ứng, nhằm tránh data leakage.
 - Sử dụng cùng cách chia dữ liệu, metrics và điều kiện đánh giá để so sánh các nhánh.
@@ -233,9 +222,9 @@ Dự kiến:
 
 ---
 
-## 6. Expected Analysis
+## 6. Analysis
 
-Sau khi thực hiện thí nghiệm, nhóm dự kiến tập trung phân tích:
+[Notebook 05](notebooks/05_results_analysis.ipynb) tổng hợp ba nội dung phân tích sau.
 
 **1. Classification Performance vs. Dimensionality**
 
@@ -251,15 +240,13 @@ Cần lưu ý rằng Chi-squared sử dụng nhãn trong quá trình chọn đ�
 
 Giảm chiều có thực sự giảm thời gian huấn luyện và suy luận khi xét toàn bộ chi phí xử lý dữ liệu không?
 
-**4. Classifier Sensitivity**
+**4. Classifier Sensitivity (optional)**
 
 Naive Bayes và SVM phản ứng như thế nào với các biểu diễn đặc trưng khác nhau?
 
-Các phân tích sẽ dựa trên kết quả thực nghiệm, không giả định trước phương pháp nào tốt nhất.
-
 ---
 
-## 7. Technology Stack (Tentative)
+## 7. Technology Stack
 
 - **Language:** Python
 - **Machine Learning:** Scikit-learn
@@ -271,20 +258,16 @@ Các phân tích sẽ dựa trên kết quả thực nghiệm, không giả đ�
 
 ## 8. Project Roadmap
 
-- [ ] Khảo sát các nghiên cứu liên quan (Literature Review).
+- [x] Khảo sát các nghiên cứu liên quan (Literature Review).
 - [x] Thu thập, phân tích và tiền xử lý dữ liệu.
 - [x] Xây dựng Branch A — Baseline.
 - [x] Xây dựng Branch B — Feature Selection.
 - [x] Xây dựng Branch C — Feature Extraction.
 - [x] Thực hiện thí nghiệm với các giá trị số chiều khác nhau.
-- [ ] Triển khai các classifier bổ sung.
+- [x] Triển khai hàm khởi tạo LinearSVC, Multinomial NB và RBF SVM.
 - [x] Đánh giá và trực quan hóa kết quả.
 - [x] Phân tích, so sánh và rút ra kết luận.
-- [ ] Hoàn thiện báo cáo và tài liệu dự án.
-
----
-
-**Lưu ý:** các mục 2–8 là kế hoạch nghiên cứu ban đầu; cấu hình thực tế đã chạy nằm trong `configs/main.json` và kết quả ở mục 11.
+- [ ] Tùy chọn — chạy thí nghiệm bổ sung ở mục 5.2.
 
 ---
 
@@ -330,7 +313,7 @@ python -m sms_spam.experiments --config configs/main.json --phase final --select
 
 - Phase `cv` tạo (hoặc nạp) split chung trong `data/processed/main_v1/`, chạy CV 5 fold cho mọi cấu hình trên **tập train** và ghi `cv_results.csv`, `selection.json` vào `results/metrics/<run_id>/`. Tập test không được dùng.
 - Phase `final` chỉ đánh giá các cấu hình trong `selection.json` trên tập test và ghi `test_results.csv`, `predictions.csv`. Không có tìm kiếm tham số ở bước này.
-- `results/metrics/` bị gitignore. Sau khi chạy, điền hai run_id vào ô đầu của notebook 02–05 rồi chạy lại notebook (Restart & Run All). Đặt `SAVE_FIGURES = True` để lưu hình vào `results/figures/`.
+- Git không lưu `results/metrics/`. Các ID ở mục 11 dùng để đối chiếu với kết quả đã lưu trong notebook. Khi chạy lại, thay các ID trong notebook 02–05 bằng ID của lần chạy CV mới và lần chạy final tương ứng, rồi chọn Restart & Run All. Đặt `SAVE_FIGURES = True` để lưu hình vào `results/figures/`.
 
 | Notebook | Nội dung |
 |---|---|
@@ -352,7 +335,7 @@ Nguồn: CV run `20261116T072514Z-619d5804`, final run `20261116T072601Z-799c40d
 | chi2 | 2000 | 1 | 0.9224 ± 0.0131 | **1.0000** | 0.8828 | 0.9378 | ≈ 0.2 s |
 | TruncatedSVD + L2 | 2000 | 10 | **0.9426 ± 0.0088** | 0.9302 | **0.9375** | 0.9339 | ≈ 22 s |
 
-- **RQ1:** chênh lệch F1 CV giữa ba nhánh đều nhỏ hơn một std của baseline, nên không nhánh nào tốt hơn rõ rệt. Với k ≤ 300 cả hai nhánh giảm chiều đều thua baseline; từ k = 1000 đường cong F1 gần bão hòa. Trên test baseline cao nhất; thứ tự SVD/baseline đảo so với CV, phù hợp với việc test chỉ có 128 tin spam.
+- **RQ1:** SVD đạt F1 CV trung bình cao nhất (0.9426), tiếp theo là baseline (0.9349) và χ² (0.9224). Với k ≤ 300 cả hai nhánh giảm chiều đều thua baseline; từ k = 1000 đường cong F1 gần bão hòa. Trên test baseline cao nhất; thứ tự SVD/baseline đảo so với CV, phù hợp với việc test chỉ có 128 tin spam.
 - **RQ2:** chi2 (có dùng nhãn) giữ precision (không chặn nhầm tin hợp lệ nào trên test) nhưng bỏ sót nhiều spam; SVD (không dùng nhãn) giữ recall nhưng chặn nhầm nhiều tin hợp lệ hơn.
 - **RQ3:** trên tập dữ liệu nhỏ này, giảm chiều không làm pipeline nhanh hơn đáng kể; SVD còn làm thời gian fit tăng khoảng 100 lần.
 
