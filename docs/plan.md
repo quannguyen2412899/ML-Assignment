@@ -14,9 +14,9 @@ Trạng thái: bộ khung thiết kế đã chuẩn bị; thuật toán và th�
 
 | Vai trò | Tên | Phụ trách chính | Người kiểm tra |
 |---|---|---|---|
-| Thành viên 1 — dữ liệu và representation | Chưa gán | data.py, preprocessing.py, representation.py; EDA và baseline | Thành viên 2 |
-| Thành viên 2 — reduction và thí nghiệm | Chưa gán | reduction.py, experiments.py, configs; nhánh chi2; tích hợp điều phối | Thành viên 3 |
-| Thành viên 3 — classifier và đánh giá | Chưa gán | classifiers.py, pipelines.py, evaluation.py; nhánh SVD và biểu đồ so sánh | Thành viên 1 |
+| Thành viên 1 — dữ liệu và representation | Nguyễn Anh Quân | data.py, preprocessing.py, representation.py; EDA và baseline | Thành viên 2 |
+| Thành viên 2 — reduction và thí nghiệm | Huỳnh Hoàng Anh | reduction.py, experiments.py, configs; nhánh chi2; tích hợp điều phối | Thành viên 3 |
+| Thành viên 3 — classifier và đánh giá | Lương Hoàng Vĩnh Tiến | classifiers.py, pipelines.py, evaluation.py; nhánh SVD và biểu đồ so sánh | Thành viên 1 |
 
 Thành viên 2 chịu trách nhiệm ghép runner, Thành viên 3 ghép các bước pipeline. Tích hợp là phần việc cụ thể, không để đến cuối mới tìm người làm.
 Thành viên 1 quản lý thay đổi contracts.py; mọi thay đổi contract vẫn cần thống nhất với người dùng hàm đó.
